@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="本应用直接调用网易云、酷狗、QQ 音乐的公开接口，无需电脑或任何中转服务。"
+            android:text="目前直接调用网易云、酷狗、QQ 音乐、酷我、咪咕的公开接口，无需电脑或中转服务；直连依赖 TLS 1.2，已由内置 wolfSSL 提供，最低支持 Android 2.2。"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -34,9 +34,32 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="汽水音乐暂未接入（其反爬签名难以稳定实现）。最低支持 Android 5.0（API 21），因为直连需要 TLS 1.2。"
+            android:text="musicbox://关键词 可从浏览器直接调起本应用搜索。"
             android:textColor="@color/text_faint"
             android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/default_source"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="启动应用时自动选中该音源，musicbox:// 链接也用它搜索。"
+            android:textColor="@color/text_faint"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/spDefaultSource"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" />
 
         <TextView
             android:layout_width="match_parent"

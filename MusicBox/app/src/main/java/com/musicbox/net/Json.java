@@ -70,7 +70,7 @@ public final class Json {
     }
 
     /**
-     * 深度收集包含指定主键的 JSONObject，用于结构未知的源（汽水）。
+     * 深度收集包含指定主键的 JSONObject，用于结构不确定的源。
      */
     public static void collect(Object node, String[] idKeys, List<JSONObject> out, int depth) {
         if (node == null || depth > 8) return;

@@ -66,14 +66,14 @@ public final class NeteaseApi {
         return list;
     }
 
-    /** 云音乐热歌榜，匿名即可读取。 */
+    /** 云音乐热歌榜，匿名即可读取（v6 接口无需 weapi 加密）。 */
     public List<Song> recommend(int limit) throws Exception {
-        JSONObject data = new JSONObject();
-        data.put("id", "3778678");
-        data.put("n", limit);
-        data.put("s", 8);
+        String url = DOMAIN + "/api/v6/playlist/detail?id=3778678&n=" + limit;
+        Map<String, String> headers = new HashMap<String, String>();
+        headers.put("Referer", DOMAIN);
+        headers.put("User-Agent", UA);
 
-        JSONObject root = post("/weapi/playlist/detail", data);
+        JSONObject root = new JSONObject(Http.get(url, headers));
         JSONObject playlist = root.optJSONObject("playlist");
         JSONArray tracks = playlist == null ? null : playlist.optJSONArray("tracks");
         if (tracks == null || tracks.length() == 0) throw new IOException("推荐内容为空");

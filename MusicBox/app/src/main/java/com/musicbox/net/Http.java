@@ -29,6 +29,33 @@ public final class Http {
         return request("GET", url, null, null, headers);
     }
 
+    /** 读取二进制响应，供酷我压缩歌词等接口使用。 */
+    public static byte[] getBytes(String url, Map<String, String> headers) throws IOException {
+        Map<String, String> merged = new HashMap<String, String>();
+        merged.put("User-Agent", DEFAULT_UA);
+        merged.put("Accept", "*/*");
+        merged.put("Accept-Encoding", "identity");
+        if (headers != null) {
+            for (Map.Entry<String, String> e : headers.entrySet()) {
+                if (e.getKey() == null || e.getValue() == null) continue;
+                merged.put(e.getKey(), e.getValue());
+            }
+        }
+
+        RawHttp.Response response = RawHttp.open("GET", url, null, merged);
+        InputStream in = response.body;
+        try {
+            byte[] data = readAllBytes(in);
+            if (response.code >= 400) throw new IOException("HTTP " + response.code);
+            return data;
+        } finally {
+            try {
+                in.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     public static String postForm(String url, String formBody, Map<String, String> headers)
             throws IOException {
         return request("POST", url, formBody,
@@ -79,13 +106,17 @@ public final class Http {
     }
 
     private static String readAll(InputStream in) throws IOException {
+        return new String(readAllBytes(in), "UTF-8");
+    }
+
+    private static byte[] readAllBytes(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int n;
         while ((n = in.read(buffer)) > 0) {
             out.write(buffer, 0, n);
         }
-        return new String(out.toByteArray(), "UTF-8");
+        return out.toByteArray();
     }
 
     private static String cut(String text) {

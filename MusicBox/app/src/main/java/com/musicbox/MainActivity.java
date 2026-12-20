@@ -4,10 +4,13 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.AdapterView;
@@ -24,14 +27,20 @@ import com.musicbox.source.SearchManager;
 import com.musicbox.source.SourceRegistry;
 import com.musicbox.ui.SongAdapter;
 import com.musicbox.util.Downloader;
+import com.musicbox.util.Prefs;
 import com.musicbox.util.Ui;
 
+import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class MainActivity extends Activity implements PlaybackService.Listener {
+
+    private static final int MENU_PLAYER = 1;
+    private static final int MENU_SETTINGS = 2;
+    private static final int MENU_RECOMMEND = 3;
 
     private EditText etKeyword;
     private ListView lvResults;
@@ -49,6 +58,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     private final Map<String, String> statusMap = new LinkedHashMap<String, String>();
     private final Handler main = new Handler(Looper.getMainLooper());
     private SongAdapter adapter;
+    private boolean nowBarVisible = true;
+    private String appliedDefault;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -72,18 +83,6 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         findViewById(R.id.btnSearch).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 doSearch();
-            }
-        });
-
-        findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
-            }
-        });
-
-        findViewById(R.id.btnRecommend).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, RecommendActivity.class));
             }
         });
 
@@ -120,7 +119,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             }
         };
         nowBar.setOnClickListener(openPlayer);
-        findViewById(R.id.btnOpenPlayer).setOnClickListener(openPlayer);
+        tvNowTitle.setOnClickListener(openPlayer);
+        tvNowSub.setOnClickListener(openPlayer);
 
         btnNowPlay.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -136,12 +136,107 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 updateNowBar();
             }
         });
+
+        // 切换音源时用当前关键词重新搜索，避免列表还停留在旧音源
+        rgSources.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            public void onCheckedChanged(RadioGroup group, int checkedId) {
+                if (etKeyword.getText().toString().trim().length() > 0) doSearch();
+            }
+        });
+
+        // 启动时自动选中默认音源
+        appliedDefault = Prefs.defaultSource(this);
+        selectSource(appliedDefault);
+
+        // 下边栏的隐藏按钮（显示入口在菜单键里）
+        findViewById(R.id.btnHideNow).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                nowBarVisible = false;
+                updateNowBar();
+            }
+        });
+
+        handleIntent(getIntent());
+    }
+
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+    }
+
+    /** 支持 musicbox://关键词 直接搜索。 */
+    private void handleIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"musicbox".equals(data.getScheme())) return;
+
+        String keyword = data.getHost();
+        if (keyword == null || keyword.length() == 0) {
+            String path = data.getPath();
+            if (path != null && path.startsWith("/")) path = path.substring(1);
+            keyword = path;
+        }
+        if (keyword == null) return;
+        try {
+            keyword = URLDecoder.decode(keyword, "UTF-8");
+        } catch (Exception ignored) {
+        }
+        keyword = keyword.replace("/", " ").trim();
+        if (keyword.length() == 0) return;
+
+        selectSource(Prefs.defaultSource(this));
+        etKeyword.setText(keyword);
+        doSearch();
+    }
+
+    /** 按音源 key 选中对应单选按钮。 */
+    private void selectSource(String key) {
+        int id;
+        if ("kugou".equals(key)) id = R.id.rbKugou;
+        else if ("qq".equals(key)) id = R.id.rbQq;
+        else if ("kuwo".equals(key)) id = R.id.rbKuwo;
+        else if ("migu".equals(key)) id = R.id.rbMigu;
+        else id = R.id.rbNetease;
+        rgSources.check(id);
+    }
+
+    public boolean onCreateOptionsMenu(Menu menu) {
+        menu.add(Menu.NONE, MENU_PLAYER, 1, R.string.player_title);
+        menu.add(Menu.NONE, MENU_RECOMMEND, 2, R.string.recommend_title);
+        menu.add(Menu.NONE, MENU_SETTINGS, 3, R.string.settings);
+        return true;
+    }
+
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case MENU_PLAYER:
+                // 菜单里的「正在播放」直接打开全页播放器
+                startActivity(new Intent(this, PlayerActivity.class));
+                return true;
+            case MENU_RECOMMEND:
+                startActivity(new Intent(this, RecommendActivity.class));
+                return true;
+            case MENU_SETTINGS:
+                startActivity(new Intent(this, SettingsActivity.class));
+                return true;
+            default:
+                return super.onOptionsItemSelected(item);
+        }
     }
 
     protected void onResume() {
         super.onResume();
         PlaybackService service = PlaybackService.get();
         if (service != null) service.setListener(this);
+        // 从全页播放器返回搜索页时，重新显示下边栏
+        nowBarVisible = true;
+        // 在设置里改了默认源后返回本页时同步选中
+        String def = Prefs.defaultSource(this);
+        if (!def.equals(appliedDefault)) {
+            appliedDefault = def;
+            selectSource(def);
+        }
         updateNowBar();
     }
 
@@ -160,6 +255,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     }
 
     private void updateNowBar() {
+        nowBar.setVisibility(nowBarVisible ? View.VISIBLE : View.GONE);
         PlaybackService service = PlaybackService.get();
         Song song = service == null ? null : service.current();
         boolean available = song != null;
@@ -187,8 +283,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         String sourceKey;
         int checkedId = rgSources.getCheckedRadioButtonId();
         if (checkedId == R.id.rbKugou) sourceKey = "kugou";
-        else if (checkedId == R.id.rbQishui) sourceKey = "qishui";
         else if (checkedId == R.id.rbQq) sourceKey = "qq";
+        else if (checkedId == R.id.rbKuwo) sourceKey = "kuwo";
+        else if (checkedId == R.id.rbMigu) sourceKey = "migu";
         else sourceKey = "netease";
 
         MusicSource selected = SourceRegistry.create(this, sourceKey);

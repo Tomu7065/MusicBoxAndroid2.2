@@ -4,12 +4,14 @@
     <string name="search_hint">搜索歌曲 / 歌手 / 专辑</string>
     <string name="search">搜索</string>
     <string name="settings">设置</string>
+    <string name="menu_hint">菜单键 · 更多</string>
     <string name="now_playing">未在播放</string>
     <string name="open_player">打开播放器</string>
     <string name="source_netease">网易云</string>
     <string name="source_kugou">酷狗</string>
-    <string name="source_qishui">汽水</string>
     <string name="source_qq">QQ音乐</string>
+    <string name="source_kuwo">酷我</string>
+    <string name="source_migu">咪咕</string>
     <string name="player_title">正在播放</string>
     <string name="back">‹ 返回</string>
     <string name="play">播放</string>
@@ -24,4 +26,6 @@
     <string name="refresh">刷新</string>
     <string name="lock_lyric">锁屏歌词</string>
     <string name="unlock_hint">按返回键解锁</string>
+    <string name="hide">隐藏</string>
+    <string name="default_source">默认音源</string>
 </resources>

@@ -16,6 +16,7 @@ public final class Prefs {
     public static final String KEY_KUGOU_GUID = "kugou_guid";
     public static final String KEY_KUGOU_MID = "kugou_mid";
     public static final String KEY_KUGOU_DFID = "kugou_dfid";
+    public static final String KEY_DEFAULT_SOURCE = "default_source";
 
     private static final char[] DFID_ALPHABET =
             "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ".toCharArray();
@@ -43,6 +44,15 @@ public final class Prefs {
 
     public static void setNeteaseCookie(Context c, String cookie) {
         set(c, KEY_NETEASE_COOKIE, cookie);
+    }
+
+    /** 默认音源 key，默认网易云。 */
+    public static String defaultSource(Context c) {
+        return get(c, KEY_DEFAULT_SOURCE, "netease");
+    }
+
+    public static void setDefaultSource(Context c, String key) {
+        set(c, KEY_DEFAULT_SOURCE, key);
     }
 
     /** 酷狗 GUID：MD5(UUIDv4)，首次生成后持久化。 */
