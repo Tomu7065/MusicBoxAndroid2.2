@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">音乐盒子</string>
+    <string name="search_hint">搜索歌曲 / 歌手 / 专辑</string>
+    <string name="search">搜索</string>
+    <string name="settings">设置</string>
+    <string name="now_playing">未在播放</string>
+    <string name="open_player">打开播放器</string>
+    <string name="source_netease">网易云</string>
+    <string name="source_kugou">酷狗</string>
+    <string name="source_qishui">汽水</string>
+    <string name="source_qq">QQ音乐</string>
+    <string name="player_title">正在播放</string>
+    <string name="back">‹ 返回</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="prev">上一首</string>
+    <string name="next">下一首</string>
+    <string name="download_song">下载歌曲</string>
+    <string name="save_lyric">保存歌词</string>
+    <string name="no_lyric">暂无歌词</string>
+    <string name="recommend">推荐</string>
+    <string name="recommend_title">热门推荐</string>
+    <string name="refresh">刷新</string>
+    <string name="lock_lyric">锁屏歌词</string>
+    <string name="unlock_hint">按返回键解锁</string>
+</resources>

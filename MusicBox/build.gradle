@@ -1,0 +1,17 @@
+// 顶层构建脚本：面向 minSdk 7（Android 2.1）的老项目，使用 AGP 4.2.2 + JDK 8
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:4.2.2'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

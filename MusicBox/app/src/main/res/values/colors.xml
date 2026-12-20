@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#E6E6E6</color>
+    <color name="card">#F7F7F7</color>
+    <color name="card_alt">#D4D7DB</color>
+    <color name="stroke">#9A9DA2</color>
+    <color name="accent">#315F86</color>
+    <color name="accent_dark">#1B3E5D</color>
+    <color name="text_primary">#202020</color>
+    <color name="text_secondary">#555555</color>
+    <color name="text_faint">#747474</color>
+</resources>
